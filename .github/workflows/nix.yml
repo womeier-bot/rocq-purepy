@@ -1,0 +1,32 @@
+name: PurePy
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: purepy-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  spec:
+    name: Rocq ${{ matrix.bundle }} / build and kernel check
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        bundle: ["9.1", "9.2"]
+    steps:
+      - uses: actions/checkout@v6
+      - uses: cachix/install-nix-action@v31
+      - uses: cachix/cachix-action@v16
+        with:
+          name: coq-community
+          extraPullNames: coq
+          skipPush: true
+      - name: Build, test and install PurePy
+        run: nix-build --argstr bundle "${{ matrix.bundle }}" --argstr job purepy
+      - name: Check installed library
+        run: test -s result/lib/coq/${{ matrix.bundle }}/user-contrib/PurePy/Correctness.vo
