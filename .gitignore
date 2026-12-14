@@ -3,5 +3,8 @@
 *.vok
 *.glob
 .*.aux
+/Makefile.rocq
+/Makefile.rocq.conf
+/.Makefile.rocq.d
 /result
 /result-*

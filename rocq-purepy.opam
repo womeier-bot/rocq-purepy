@@ -1,0 +1,25 @@
+opam-version: "2.0"
+version: "dev"
+maintainer: "Wolfgang Meier <womeier@posteo.de>"
+authors: ["Wolfgang Meier"]
+homepage: "https://github.com/womeier/purepy-rocq"
+dev-repo: "git+https://github.com/womeier/purepy-rocq.git"
+bug-reports: "https://github.com/womeier/purepy-rocq/issues"
+
+synopsis: "Abstract syntax and executable semantics for PurePy in Rocq"
+description: """
+The PurePy library defines a functional subset of Python in Rocq.
+It includes a big-step semantics, a fuel-bounded evaluator, proofs of
+determinism and evaluator correctness, and executable examples."""
+
+depends: [
+  "rocq-core" {>= "9.2"}
+  "rocq-stdlib" {>= "9.2"}
+  "rocq-read-file" {>= "0.0.3"}
+]
+build: [
+  [make "-j%{jobs}%"]
+  [make "check"] {with-test}
+]
+install: [make "install"]
+tags: ["logpath:PurePy" "keyword:semantics" "keyword:python"]

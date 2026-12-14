@@ -12,12 +12,8 @@ concurrency:
 
 jobs:
   spec:
-    name: Rocq ${{ matrix.bundle }} / build and kernel check
+    name: Rocq 9.2 / build and kernel check
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        bundle: ["9.1", "9.2"]
     steps:
       - uses: actions/checkout@v6
       - uses: cachix/install-nix-action@v31
@@ -27,6 +23,8 @@ jobs:
           extraPullNames: coq
           skipPush: true
       - name: Build, test and install PurePy
-        run: nix-build --argstr bundle "${{ matrix.bundle }}" --argstr job purepy
+        run: nix-build
       - name: Check installed library
-        run: test -s result/lib/coq/${{ matrix.bundle }}/user-contrib/PurePy/Correctness.vo
+        run: test -s result/lib/coq/9.2/user-contrib/PurePy/Correctness.vo
+      - name: PurePy v0.27.12 conformance
+        run: nix-shell --pure test/shell.nix --run 'make all && python3 test/conformance.py'

@@ -9,4 +9,6 @@ let
     ref = "master";
     rev = import .nix/coq-nix-toolbox.nix;
   };
-in import toolbox ({ inherit src; } // args)
+in import toolbox ({ inherit src; } // args // {
+  config = { nixpkgs = import ./.nix/nixpkgs.nix; } // config;
+})

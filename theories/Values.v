@@ -204,6 +204,9 @@ Fixpoint fpow (x : float) (n : positive) :=
   | xI p => let y := fpow x p in PrimFloat.mul x (PrimFloat.mul y y) end.
 Definition floating op a b :=
   let x := as_float a in let y := as_float b in
+  if (match a with LitInt _ => PrimFloat.is_infinity x | _ => false end) ||
+     (match b with LitInt _ => PrimFloat.is_infinity y | _ => false end)
+  then Aborts OverflowError else
   match op with
   | BOpAdd => Val (vfloat (PrimFloat.add x y))
   | BOpSub => Val (vfloat (PrimFloat.sub x y))
@@ -217,10 +220,22 @@ Definition floating op a b :=
           match op with
           | BOpMod => Val (vfloat (SF2Prim (binary_normalize 53 1024 (u mod v) m (j <? 0))))
           | _ => Val (vfloat (as_float (LitInt (u/v)))) end
+      | Some (i,_),None =>
+          if PrimFloat.is_infinity y then
+            let opposite := xorb (PrimFloat.ltb x 0.0%float) (PrimFloat.ltb y 0.0%float) in
+            match op with
+            | BOpMod => Val (vfloat (if i =? 0 then PrimFloat.mul 0.0%float
+                (if PrimFloat.ltb y 0.0%float then (-1.0)%float else 1.0%float)
+                else if opposite then y else x))
+            | _ => Val (vfloat (if negb (i =? 0) && opposite then (-1.0)%float else PrimFloat.div x y))
+            end
+          else Val (vfloat y)
       | _,_ => Aborts Undef end
   | BOpPow => match b with
       | LitInt Z0 => Val (vfloat 1.0%float)
-      | LitInt (Z.pos p) => Val (vfloat (fpow x p))
+      | LitInt (Z.pos p) =>
+          let z := fpow x p in
+          if PrimFloat.is_finite x && PrimFloat.is_infinity z then Aborts Undef else Val (vfloat z)
       | LitInt (Z.neg p) => if PrimFloat.is_zero x then Aborts ZeroDivisionError
                             else Val (vfloat (PrimFloat.div 1.0%float (fpow x p)))
       | _ => Aborts Excluded end
@@ -232,6 +247,9 @@ Definition arithmetic op a b :=
       | BOpAdd => Val (vint (i+j)) | BOpSub => Val (vint (i-j)) | BOpMul => Val (vint (i*j))
       | BOpFloorDiv => if j =? 0 then Aborts ZeroDivisionError else Val (vint (i/j))
       | BOpMod => if j =? 0 then Aborts ZeroDivisionError else Val (vint (i mod j))
+      | BOpDiv => if j =? 0 then Aborts ZeroDivisionError else
+          let f := ratio_float i j in
+          if PrimFloat.is_infinity f then Aborts OverflowError else Val (vfloat f)
       | BOpPow => if j <? 0 then floating op a b else Val (vint (i^j))
       | _ => floating op a b end
   | _,_ => if numeric a && numeric b then floating op a b else Aborts Excluded end.

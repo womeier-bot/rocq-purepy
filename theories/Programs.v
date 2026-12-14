@@ -42,13 +42,16 @@ Fixpoint top_rule q rho t : rule outcome :=
 Definition source_table (p : program) := map (fun kv => (dotted (fst kv),snd kv)) p.
 Fixpoint prefixes q :=
   match q with Simple _ => [q] | Qualified p _ => prefixes p ++ [q] end.
-Definition dependencies p i :=
+Definition dependencies p importer i :=
   match i with
   | ImportModule q => prefixes q
   | FromImport q xs =>
       let declared := match lookup (dotted q) (source_table p) with
         | Some (ModuleBody _ t) => top_names t | None => [] end in
-      prefixes q ++ flat_map (fun x =>
+      (* A from-import need not initialize packages already containing the importer. *)
+      filter (fun a => String.eqb (dotted a) (dotted q) ||
+        negb (existsb (fun b => String.eqb (dotted a) (dotted b)) (prefixes importer)))
+        (prefixes q) ++ flat_map (fun x =>
         if existsb (String.eqb x) declared then [] else
         match lookup (dotted (Qualified q x)) (source_table p) with
         | None => [] | Some _ => [Qualified q x] end) xs end.
@@ -62,7 +65,7 @@ Fixpoint load_order (depth : nat) p (done : list name) q : result (list name) :=
       | Some (ModuleBody imports _) =>
           let! prev := fold_left (fun acc dep =>
             let! seen := acc in load_order n p seen dep)
-            (flat_map (fun i => dependencies p (node i)) imports) (Val done) in
+            (flat_map (fun i => dependencies p q (node i)) imports) (Val done) in
           Val (prev ++ [q]) end end.
 Fixpoint root q := match q with Simple x => x | Qualified p _ => root p end.
 (* Install a module under its full path, also exposing it on its parent. *)
@@ -88,7 +91,7 @@ Fixpoint imports_env cache (is_ : list (located import)) : result env :=
 Definition module_rule cache q m :=
   let '(ModuleBody is_ t) := m in
   with_result (Finish (imports_env cache is_)) (fun imported =>
-    sequence (Finish (normal imported)) (fun delta =>
+    sequence (Finish (normal (("__name__",vstr (dotted q))::imported))) (fun delta =>
       top_rule q (unbound (top_names t) ++ delta ++ builtins) t)).
 Fixpoint modules_rule p cache qs : rule outcome :=
   match qs with
@@ -105,7 +108,7 @@ Fixpoint modules_rule p cache qs : rule outcome :=
             | _ => Finish o end) end end.
 Definition initial_modules (argv : list string) : env :=
   [("builtins",VModule builtins);
-   ("sys",VModule [("exit",VPrim PrimExit);("argv",VList (map vstr argv))]);
+   ("sys",VModule [("__name__",vstr "sys");("exit",VPrim PrimExit);("argv",VList (map vstr argv))]);
    ("dataclasses",VModule [("dataclass",VPredef "dataclass")]);
    ("typing",VModule (map (fun x => (x,VPredef x)) ["Callable";"Literal";"Never";"Sized"]))].
 Definition program_rule (p : program) argv : rule outcome :=

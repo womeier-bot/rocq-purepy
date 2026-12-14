@@ -11,6 +11,15 @@ Arguments node {A} _.
 Definition here {A} (a : A) := At (0%nat,0%nat) a.
 Definition args A := (list A * list (var * A))%type.
 
+(* A sticky low bit lets binary_normalize round once, even when both
+   integers overflow binary64 individually. The denominator is nonzero. *)
+Definition ratio_float (a b : Z) :=
+  let shift := Z.max 0 (56 + Z.log2 (Z.abs b) - Z.log2 (Z.abs a)) in
+  let '(q,r) := Z.div_eucl (Z.shiftl (Z.abs a) shift) (Z.abs b) in
+  let m := if Z.eqb r 0 then q else Z.lor q 1 in
+  let neg := xorb (Z.ltb a 0) (Z.ltb b 0) in
+  SF2Prim (binary_normalize 53 1024 (if neg then Z.opp m else m) (Z.opp shift) neg).
+
 Inductive name := Simple (x : var) | Qualified (q : name) (x : var).
 Fixpoint dotted q :=
   match q with Simple x => x | Qualified p x => (dotted p ++ "." ++ x)%string end.

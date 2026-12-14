@@ -1,9 +1,10 @@
-{ mkRocqDerivation, stdlib, version ? null }:
+{ mkRocqDerivation, rocq-core, stdlib, read-file, version ? null }:
 mkRocqDerivation {
   pname = "purepy";
   inherit version;
   defaultVersion = null;
-  propagatedBuildInputs = [ stdlib ];
+  nativeBuildInputs = [ rocq-core.ocamlPackages.findlib ];
+  propagatedBuildInputs = [ stdlib read-file ];
   doCheck = true;
   checkTarget = "check";
   meta.description = "Rocq syntax and executable semantics for PurePy";
