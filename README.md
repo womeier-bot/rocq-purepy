@@ -28,7 +28,6 @@ With Rocq 9.1.1 and its standard library:
 
 ```sh
 make check
-rocq repl -Q theories PurePy
 ```
 
 The Makefile generates `Makefile.rocq` from `_RocqProject`.
