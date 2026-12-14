@@ -1,4 +1,5 @@
 From Stdlib Require Export List String ZArith Floats.
+From Stdlib Require PrimString.
 Export ListNotations.
 Open Scope string_scope.
 Open Scope list_scope.
@@ -25,7 +26,8 @@ Fixpoint dotted q :=
   match q with Simple x => x | Qualified p x => (dotted p ++ "." ++ x)%string end.
 Inductive lit :=
 | LitInt (i : Z) | LitFloat (f : PrimFloat.float) | LitString (s : string)
-| LitBool (b : bool) | LitNone.
+| LitBool (b : bool) | LitNone
+| LitBytes (s : PrimString.string). (* Rocq extraction extension *)
 Inductive pat :=
 | PatLiteral (l : lit) | PatVar (x : var) | PatWildcard
 | PatList (ps : list (located pat)) | PatTuple (ps : list (located pat))

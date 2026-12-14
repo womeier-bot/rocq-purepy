@@ -88,6 +88,11 @@ with insufficient and sufficient fuel.
   recursive functions, types, dataclasses, imports and modules.
 - `Values.v`, `Patterns.v`: values, primitive operations, matching and scope.
   Environments are association lists with the newest binding first.
+- `Primitives.v`: opt-in Rocq runtime operations. `runtime_env` links
+  curried functions for uint63, binary64, primitive byte strings and
+  persistent arrays. They are absent from ordinary PurePy builtins.
+  `PrimitiveTests.v` proves the read-after-write, unchanged-index and
+  out-of-bounds rules for the Rocq model, using Stdlib `PArray` laws.
 - `Semantics.v`: `expr_rule` and `stmt_rule` specify recursive premises as
   trees. `derives` gives finite derivations, and `run` interprets the same
   trees with a depth bound. `None` means exhausted fuel. `Some Stuck` means

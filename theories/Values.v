@@ -1,4 +1,5 @@
 From PurePy Require Export Syntax.
+From Stdlib Require PArray PrimString.
 Open Scope string_scope.
 Open Scope list_scope.
 Open Scope Z_scope.
@@ -15,6 +16,9 @@ Inductive value :=
 | VLamClosure (rho : list (var * value)) (xs : list var) (body : located expr)
 | VDefClosure (rho : list (var * value)) (ds : list (located func)) (d : func)
 | VModule (exports : list (var * value))
+| VArray (data : PArray.array value)
+| VBytes (data : PrimString.string)
+| VRuntime (symbol : string) (arity : nat) (classes : list (var * class_info)) (held : list value)
 | VTypeAlias (q : string) | VUnbound | VPrim (p : prim) | VPredef (x : var).
 Definition env := list (var * value).
 Definition vint z := VLit (LitInt z).
@@ -146,7 +150,7 @@ Definition lit_equal a b :=
       Val (negb (nan a || nan b) && match num_compare a b with Eq => true | _ => false end)
     else Val false end.
 Definition callable v :=
-  match v with VLamClosure _ _ _ | VDefClosure _ _ _ | VPrim _ => true | _ => false end.
+  match v with VLamClosure _ _ _ | VDefClosure _ _ _ | VPrim _ | VRuntime _ _ _ _ => true | _ => false end.
 Fixpoint equal (v w : value) {struct v} : result bool :=
   let fix same xs ys :=
     match xs,ys with

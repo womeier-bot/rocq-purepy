@@ -3,6 +3,7 @@ theories/Syntax.v
 theories/Lexer.v
 theories/Parser.v
 theories/Values.v
+theories/Primitives.v
 theories/Patterns.v
 theories/Semantics.v
 theories/Programs.v
@@ -10,3 +11,4 @@ theories/Correctness.v
 theories/Examples.v
 theories/Importer.v
 theories/ImportTests.v
+theories/PrimitiveTests.v

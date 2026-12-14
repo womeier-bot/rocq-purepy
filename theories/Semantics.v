@@ -1,4 +1,5 @@
 From PurePy Require Export Patterns.
+From PurePy Require Export Primitives.
 Open Scope list_scope.
 Open Scope bool_scope.
 
@@ -74,6 +75,7 @@ Definition body_result (o : outcome) : result value :=
 Definition apply_value f (vs : list value) : rule (result value) :=
   match f with
   | VPrim p => Finish (primitive p vs)
+  | VRuntime symbol n cs held => Finish (runtime_apply symbol n cs held vs)
   | VLamClosure rho xs body =>
       if Nat.eqb (List.length xs) (List.length vs) then ask (combine xs vs ++ rho) body
       else fail TypeError
@@ -87,6 +89,7 @@ Definition apply_value f (vs : list value) : rule (result value) :=
 Definition expr_rule rho e : rule (result value) :=
   match e with
   | ExprVar x => Finish (read_var rho x)
+  | ExprLiteral (LitBytes s) => lift (VBytes s)
   | ExprLiteral l => lift (VLit l)
   | ExprLambda xs body => lift (VLamClosure rho xs body)
   | ExprUnOp op a => let* v := ask rho a in Finish (unary op v)
