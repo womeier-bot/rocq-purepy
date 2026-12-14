@@ -1,4 +1,8 @@
-{ mkRocqDerivation, stdlib, version ? null }:
+{
+  mkRocqDerivation,
+  stdlib,
+  version ? null,
+}:
 mkRocqDerivation {
   pname = "purepy";
   inherit version;

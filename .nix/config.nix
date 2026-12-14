@@ -4,6 +4,6 @@
   default-bundle = "9.1";
   bundles."9.1".rocqPackages.rocq-core.override.version = "9.1";
   bundles."9.2".rocqPackages.rocq-core.override.version = "9.2";
-  cachix.coq = {};
-  cachix.coq-community = {};
+  cachix.coq = { };
+  cachix.coq-community = { };
 }
