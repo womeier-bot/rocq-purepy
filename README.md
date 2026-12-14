@@ -28,7 +28,6 @@ With Rocq 9.1.1 and its standard library:
 
 ```sh
 make check
-rocq repl -Q . PurePy
 ```
 
 ```coq
@@ -42,7 +41,7 @@ Print Assumptions deterministic.
 ```
 
 `here` supplies a dummy source position. Use `At (line,column) e` to retain
-source locations. `Examples.v` contains complete programs, including AST
+source locations. `theories/Examples.v` contains complete programs, including AST
 translations of `dict_comp_guard.py` and `comp_over_tuple.py` from the
 upstream `python-succeeds/agrees` suite.
 
