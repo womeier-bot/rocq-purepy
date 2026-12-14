@@ -30,10 +30,6 @@ With Rocq 9.1.1 and its standard library:
 make check
 ```
 
-The Makefile generates `Makefile.rocq` from `_RocqProject`.
-List new files under `theories/` in `_RocqProject`.
-`make check` runs Rocq's `validate` target.
-
 ```coq
 From PurePy Require Import Programs Correctness.
 Open Scope Z_scope.
