@@ -1,0 +1,8 @@
+-Q theories PurePy
+theories/Syntax.v
+theories/Values.v
+theories/Patterns.v
+theories/Semantics.v
+theories/Programs.v
+theories/Correctness.v
+theories/Examples.v

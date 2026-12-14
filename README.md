@@ -28,8 +28,12 @@ With Rocq 9.1.1 and its standard library:
 
 ```sh
 make check
-rocq repl -Q . PurePy
+rocq repl -Q theories PurePy
 ```
+
+The [Parseque](https://github.com/rocq-community/parseque) Makefile generates
+`Makefile.rocq` from `_RocqProject`. List new files under `theories/` there.
+`make check` runs Rocq's `validate` target.
 
 ```coq
 From PurePy Require Import Programs Correctness.
@@ -42,7 +46,7 @@ Print Assumptions deterministic.
 ```
 
 `here` supplies a dummy source position. Use `At (line,column) e` to retain
-source locations. `Examples.v` contains complete programs, including AST
+source locations. `theories/Examples.v` contains complete programs, including AST
 translations of `dict_comp_guard.py` and `comp_over_tuple.py` from the
 upstream `python-succeeds/agrees` suite.
 
