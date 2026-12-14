@@ -31,8 +31,8 @@ make check
 rocq repl -Q theories PurePy
 ```
 
-The [Parseque](https://github.com/rocq-community/parseque) Makefile generates
-`Makefile.rocq` from `_RocqProject`. List new files under `theories/` there.
+The Makefile generates `Makefile.rocq` from `_RocqProject`.
+List new files under `theories/` in `_RocqProject`.
 `make check` runs Rocq's `validate` target.
 
 ```coq
