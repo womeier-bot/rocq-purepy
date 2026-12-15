@@ -1,3 +1,5 @@
+This is an LLM generated prototype, do not depend on it yet.
+
 # PurePy in Rocq
 
 Rocq AST and executable big-step dynamic semantics, following
