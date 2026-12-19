@@ -8,6 +8,3 @@
 /.Makefile.rocq.d
 /result
 /result-*
-/Makefile.rocq
-/Makefile.rocq.conf
-/.Makefile.rocq.d
