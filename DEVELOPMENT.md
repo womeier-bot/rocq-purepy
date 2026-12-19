@@ -2,7 +2,7 @@
 
 ## Local builds
 
-Enter the pinned Rocq 9.2 shell to check local edits and run examples:
+Enter the pinned Rocq 9.3 shell to check local edits and run examples:
 
 ```sh
 nix-shell --arg inNixShell false

@@ -45,9 +45,9 @@ The pinned [coq-nix-toolbox](https://github.com/rocq-community/coq-nix-toolbox)
 builds the library and checks the proofs:
 
 ```sh
-nix-build                    # Rocq 9.2 (default)
+nix-build                    # Rocq 9.3 (default)
 nix-build --argstr bundle 9.1
-nix-build --argstr bundle 9.3
+nix-build --argstr bundle 9.2
 result/bin/rocq-purepy --fuel 2000 test/even.py  # True
 ```
 

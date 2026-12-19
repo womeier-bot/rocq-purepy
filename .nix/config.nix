@@ -1,7 +1,7 @@
 {
   format = "1.0.0";
   attribute = "purepy";
-  default-bundle = "9.2";
+  default-bundle = "9.3";
   bundles."9.1".push-branches = [ "main" ];
   bundles."9.2".push-branches = [ "main" ];
   bundles."9.3".push-branches = [ "main" ];
