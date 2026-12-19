@@ -16,10 +16,15 @@ depends: [
   "rocq-core" {>= "9.1" & < "9.3~"}
   "rocq-stdlib" {>= "9.1"}
   "rocq-read-file" {>= "0.0.3"}
+  "rocq-parseque" {>= "0.3.2"}
+  "dune" {>= "3.23" & build}
+  "zarith"
+  "rocq-runtime"
 ]
 build: [
-  [make "-j%{jobs}%"]
-  [make "check"] {with-test}
+  ["dune" "build" "-p" name "-j" jobs "@install" "@runtest" {with-test}]
 ]
-install: [make "install"]
+pin-depends: [
+  ["rocq-parseque.0.3.2" "git+https://github.com/rocq-community/parseque.git#v0.3.2"]
+]
 tags: ["logpath:PurePy" "keyword:semantics" "keyword:python"]

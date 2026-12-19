@@ -1,15 +1,16 @@
-{ mkRocqDerivation, rocq-core, stdlib, read-file, python314, fetchurl, version ? null }:
+{ mkRocqDerivation, rocq-core, stdlib, read-file, parseque, version ? null }:
 mkRocqDerivation {
   pname = "purepy";
   inherit version;
   defaultVersion = null;
-  nativeBuildInputs = [ rocq-core.ocamlPackages.findlib ];
-  propagatedBuildInputs = [ stdlib read-file ];
+  useDune = true;
+  nativeBuildInputs = with rocq-core.ocamlPackages; [ ocaml findlib ];
+  buildInputs = [ rocq-core.ocamlPackages.zarith ];
+  propagatedBuildInputs = [ stdlib read-file parseque ];
   doCheck = true;
-  checkTarget = "check";
-  nativeCheckInputs = [ python314 ];
   postCheck = ''
-    PYTHONPATH="${import ../../../test/fixtures.nix { inherit fetchurl; }}" python3 test/conformance.py
+    dune runtest
+    rocq check -silent -Q _build/default/theories PurePy PurePy.Correctness PurePy.Importer
   '';
   postInstall = ''
     test -s "$out"/lib/coq/*/user-contrib/PurePy/Correctness.vo

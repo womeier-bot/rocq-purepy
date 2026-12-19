@@ -5,17 +5,24 @@
 Enter the pinned Rocq 9.2 shell to check local edits and run examples:
 
 ```sh
-nix-shell
-make all && make check
-rocq repl -Q theories PurePy -Q test PurePyTests
+nix-shell --arg inNixShell false
+dune build @install @runtest
+dune exec rocq-purepy -- test/even.py
+rocq repl -Q _build/default/theories PurePy -Q _build/default/test PurePyTests
 ```
 
-Run `make clean` before switching Rocq versions. Stage new sources before
+Run `dune clean` before switching Rocq versions. Stage new sources before
 `nix-build`, since the toolbox uses Git-tracked files.
 
-The Makefile from [Parseque](https://github.com/rocq-community/parseque)
-generates `Makefile.rocq` from `_RocqProject`. List new theories there.
-`make all && make check` delegates to Rocq's `validate` target.
+For a local opam build, run `opam install .` from the checkout. The opam
+pin and the Nix overlay both select Parseque 0.3.2.
+
+`cli/Extract.v` extracts `parse_source` and `run_program` to OCaml. The
+driver passes the file name as `sys.argv[0]` and uses 5000 fuel by default.
+It prints program output to stdout and diagnostics to stderr. Exit codes:
+1 for an exception, 2 for a usage, file or parse error, 4 for undefined
+behavior, 6 for stuck evaluation, and 7 for fuel exhaustion. `sys.exit`
+sets the process status directly.
 
 ```coq
 From PurePy Require Import Programs Correctness.
@@ -34,7 +41,7 @@ upstream `python-succeeds/agrees` suite.
 
 ## Import a Python file
 
-From the repository root in `nix-shell`, after `make`:
+From the repository root in the REPL above:
 
 ```coq
 From PurePy Require Import Importer.
@@ -53,11 +60,12 @@ Supply package parents explicitly, with empty source for namespace packages.
 ## Conformance
 
 ```sh
-nix-build --argstr bundle 9.1
-nix-build --argstr bundle 9.2
+nix-build --argstr job rocq-purepy-testing --argstr bundle 9.1 -o result-tests-9.1
+nix-build --argstr job rocq-purepy-testing --argstr bundle 9.2 -o result-tests-9.2
 ```
 
-Both builds run conformance and check the installed library. Regenerate the
+The `purepy-testing` overlay tests the installed library and executable.
+Each result contains `conformance.log` and `cli.log`. Regenerate the
 GitHub Actions workflows from `.nix/config.nix` with
 `nix-shell --arg do-nothing true --run genNixActions`.
 
@@ -66,12 +74,19 @@ The test environment pins the same PurePy v0.27.12 suite used by
 diagnostics with the **Isabelle-generated checker**. Independently, it
 reads the 355 executable cases with `rocq-read-file`, parses and evaluates
 them in Rocq, and compares output, exit status, exceptions and undefined
-behavior using the upstream runner. `theories/ImportTests.v` also checks
+behavior using the upstream runner. After installation, `test/cli.py` runs
+the extracted executable on all 307 single-file cases and seven targeted
+CLI tests. `test/ImportTests.v` also checks
 the [Isabelle fuel fixture](https://github.com/purepy-org/isabelle-purepy/blob/e2b6a3f7922919bdba30167db400537909a86f78/test/out-of-fuel/main.py)
 with insufficient and sufficient fuel.
 
 ## Model (`theories/`)
 
+- `Lexer.v`: Parseque character parsers split physical lines and scan
+  lexemes. The indentation stack inserts `<indent>` and `<dedent>` tokens.
+- `TokenParser.v`, `Parser.v`: Parseque's sized token lists and recursive
+  combinators, with non-consuming lookahead for optional syntax. Each
+  recursive call checks that the remaining token list is shorter.
 - `Syntax.v`: located patterns, expressions, qualifiers, statements, mutually
   recursive functions, types, dataclasses, imports and modules.
 - `Values.v`, `Patterns.v`: values, primitive operations, matching and scope.

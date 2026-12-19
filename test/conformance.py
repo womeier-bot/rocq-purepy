@@ -71,7 +71,7 @@ def modules(test):
 
 
 def generate(tests):
-    yield "From PurePyTest Require Import Observe."
+    yield "From PurePyTests Require Import Observe."
     yield "Open Scope string_scope. Set Printing Width 100000."
     for i, test in enumerate(tests):
         files = []
@@ -92,8 +92,7 @@ def run(tests):
     with tempfile.TemporaryDirectory() as tmp:
         source = Path(tmp, "Suite.v")
         source.write_text("\n".join(generate(tests)))
-        flags = ["-Q", "theories", "PurePy", "-Q", "test", "PurePyTest"]
-        subprocess.run(["rocq", "compile", *flags, "test/Observe.v"], check=True)
+        flags = ["-Q", "test", "PurePyTests"]
         proc = subprocess.run(["rocq", "compile", *flags, str(source)], text=True,
                               stdout=subprocess.PIPE, check=True)
         return re.findall(r'=\s*"([^"]*)"\s*:\s*(?:String\.)?string', proc.stdout)

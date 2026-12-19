@@ -1,0 +1,10 @@
+(rocq.extraction
+ (prelude Extract)
+ (extracted_files interpreter.ml interpreter.mli)
+ (theories Stdlib parseque PurePy))
+
+(executable
+ (name main)
+ (public_name rocq-purepy)
+ (libraries rocq-runtime.kernel zarith)
+ (flags (:standard -w -a -rectypes)))

@@ -24,3 +24,24 @@ Example malformed_source :
 Proof.
   vm_compute. exact I.
 Qed.
+
+Example comment_and_layout :
+  let crlf := String (Ascii.ascii_of_nat 13) (String (Ascii.ascii_of_nat 10) "") in
+  tokenize ("  x" ++ crlf ++ "# ignored" ++ crlf ++ "y") =
+    Parsed [At (1, 2) "<indent>"; At (1, 2) "x"; At (1, 3) "<nl>";
+            At (3, 0) "<dedent>"; At (3, 0) "y"; At (3, 1) "<nl>"; At (4, 0) "<eof>"].
+Proof.
+  vm_compute. reflexivity.
+Qed.
+
+Example invalid_exponent :
+  tokenize "x = 1E+" = ParseError (1, 4) "missing exponent".
+Proof.
+  vm_compute. reflexivity.
+Qed.
+
+Example unterminated_string :
+  tokenize "print('abc)" = ParseError (1, 6) "unterminated string".
+Proof.
+  vm_compute. reflexivity.
+Qed.

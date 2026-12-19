@@ -1,0 +1,4 @@
+(rocq.theory
+ (name PurePy)
+ (package rocq-purepy)
+ (theories Stdlib ReadFile parseque))

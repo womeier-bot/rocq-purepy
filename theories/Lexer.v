@@ -1,4 +1,5 @@
 From Stdlib Require Import Ascii.
+From parseque Require Sized Success Category Induction Combinators NEList.
 From PurePy Require Export Syntax.
 
 Local Open Scope string_scope.
@@ -35,63 +36,120 @@ Definition begins (p : ascii -> bool) s :=
   | String c _ => p c
   end.
 
-Fixpoint span (p : ascii -> bool) (s : string) : string * string :=
-  match s with
-  | EmptyString => ("", "")
-  | String c rest =>
-      if p c then let '(a, b) := span p rest in (String c a, b) else ("", s)
-  end.
-
 Definition member_string s := existsb (String.eqb s).
 
-Definition number_token p s : parsed (string * string) :=
-  let '(whole, rest) := span digit s in
-  let '(base, tail) :=
-    if prefix "." rest then
-      let '(fraction, tail) := span digit (substring 1 (length rest) rest) in
-      (whole ++ "." ++ fraction, tail)
-    else (whole, rest) in
-  if prefix "e" tail || prefix "E" tail then
-    let e := substring 1 (length tail) tail in
-    let '(sign, more) := if prefix "-" e || prefix "+" e
-                        then (substring 0 1 e, substring 1 (length e) e) else ("", e) in
-    let '(exponent, leftover) := span digit more in
-    if String.eqb exponent "" then ParseError p "missing exponent"
-    else Parsed (base ++ "e" ++ sign ++ exponent, leftover)
-  else Parsed (base, tail).
+Module Scan.
+Import Sized Success Category Induction Combinators NEList.
 
-Definition lex_one (at_ : pos) (s : string) : parsed (string * string) :=
-  match s with
-  | EmptyString => ParseError at_ "expected token"
-  | String c rest =>
-      if letter c then Parsed (span (fun x => letter x || digit x) s)
-      else if digit c then number_token at_ s
-      else if (nat_of_ascii c =? 34) || (nat_of_ascii c =? 39) then
-        let '(body, tail) := span (fun x => negb (Ascii.eqb c x || (nat_of_ascii x =? 92))) rest in
-        match tail with
-        | String x xs => if Ascii.eqb c x then Parsed (String c (body ++ String c ""), xs)
-                         else ParseError at_ "unsupported string escape"
-        | _ => ParseError at_ "unterminated string"
-        end
-      else
-        let pair := substring 0 2 s in
-        if member_string pair ["->"; "**"; "//"; "=="; "!="; "<="; ">="] then
-          Parsed (pair, substring 2 (length rest) s)
-        else if existsb (Ascii.eqb c) (list_ascii_of_string "+-*/%=()[]{}:,<>.@|")
-             then Parsed (String c "", rest)
-             else ParseError at_ "unsupported character"
+Definition chars := SizedList ascii.
+Definition scanner A := Parser chars ascii option A.
+
+Definition satisfy {n} (p : ascii -> bool) : scanner ascii n :=
+  guard p anyTok.
+
+Definition one {n} (c : ascii) : scanner ascii n := satisfy (Ascii.eqb c).
+
+Definition run {n} (p : ascii -> bool) : scanner string n :=
+  Combinators.map (fun xs => string_of_list_ascii (toList xs)) (nelist (satisfy p)).
+
+Definition optional_text (s : option string) :=
+  match s with Some text => text | None => "" end.
+
+Definition fraction {n} : scanner string n :=
+  (fun ds => "." ++ optional_text ds) <$> randm (one "."%char) (run digit).
+
+Definition exponent {n} : scanner (option ascii * option string) n :=
+  let marker := satisfy (fun c => Ascii.eqb c "e"%char || Ascii.eqb c "E"%char) in
+  let sign := satisfy (fun c => Ascii.eqb c "+"%char || Ascii.eqb c "-"%char) in
+  andm (randm marker sign) (run digit).
+
+Definition number {n} p : scanner (parsed string) n :=
+  let build := fun parts =>
+    let '(whole, frac) := fst parts in
+    let base := whole ++ optional_text frac in
+    match snd parts with
+    | None => Parsed base
+    | Some (_, None) => ParseError p "missing exponent"
+    | Some (sign, Some ds) =>
+        Parsed (base ++ "e" ++ match sign with None => ds | Some c => String c ds end)
+    end in
+  build <$> andm (andm (run digit) fraction) exponent.
+
+Definition quoted {n} p c : scanner (parsed string) n :=
+  let body := run (fun x => negb (Ascii.eqb c x || (nat_of_ascii x =? 92))) in
+  let finish := fun parts =>
+    match snd parts with
+    | None => ParseError p "unterminated string"
+    | Some x =>
+        if Ascii.eqb c x then Parsed (String c (optional_text (fst parts) ++ String c ""))
+        else ParseError p "unsupported string escape"
+    end in
+  finish <$> andm (randm (one c) body) anyTok.
+
+Definition punctuation {n} : scanner string n :=
+  let pair := fun xy => String (fst xy) (String (snd xy) "") in
+  guard (fun s => member_string s ["->"; "**"; "//"; "=="; "!="; "<="; ">="])
+    (pair <$> Combinators.and anyTok anyTok) <|>
+  ((fun c => String c "") <$> anyOf (list_ascii_of_string "+-*/%=()[]{}:,<>.@|")).
+
+(* Dispatch on the first byte so committed errors (e.g. 1e+) cannot
+   backtrack to shorter lexemes. Spaces advance the column only. *)
+Definition lexeme {n} p c : scanner (parsed string) n :=
+  if letter c then (@Parsed string) <$> run (fun x => letter x || digit x)
+  else if digit c then number p
+  else if (nat_of_ascii c =? 34) || (nat_of_ascii c =? 39) then quoted p c
+  else if Ascii.eqb c " "%char then (@Parsed string) <$> run (Ascii.eqb c)
+  else (@Parsed string) <$> punctuation.
+
+Definition lex_line line (row : list ascii) : parsed (list token) :=
+  Induction.Fix (fun n => nat -> chars n -> parsed (list token))
+    (fun n rec col input =>
+       match Sized.value _ _ input with
+       | [] => Parsed []
+       | c :: _ =>
+           if Ascii.eqb c "#"%char then Parsed [] else
+           let p := (line, col) in
+           match runParser (lexeme p c) (Nat.le_refl n) input with
+           | None => ParseError p "unsupported character"
+           | Some hit =>
+               let? text := Success.value hit in
+               let? rest := call rec (small hit) (col + length text) (leftovers hit) in
+               if Ascii.eqb c " "%char then Parsed rest else Parsed (At p text :: rest)
+           end
+       end) (List.length row) 0 (mkSizedList row).
+
+(* Terminate the final physical line explicitly, including the empty line
+   after a trailing newline. Strip CR only at the end of a row. *)
+Definition physical_line {n} : scanner (list ascii) n :=
+  let lf := ascii_of_nat 10 in
+  let body := nelist (satisfy (fun c => negb (Ascii.eqb c lf))) in
+  let strip := fun row =>
+    match row with
+    | None => []
+    | Some xs =>
+        let cs := toList xs in
+        if Ascii.eqb (last cs lf) (ascii_of_nat 13) then removelast cs else cs
+    end in
+  strip <$> lmand body (one lf).
+
+Definition rows s :=
+  let input := (list_ascii_of_string s ++ [ascii_of_nat 10])%list in
+  match runParser (nelist physical_line) (Nat.le_refl _) (mkSizedList input) with
+  | Some hit =>
+      match size hit with
+      | 0 => Parsed (toList (Success.value hit))
+      | _ => ParseError (1, 0) "invalid line"
+      end
+  | None => ParseError (1, 0) "invalid line"
   end.
 
-Fixpoint lex_line fuel line col s : parsed (list token) :=
-  match fuel with
-  | O => ParseError (line, col) "invalid token"
-  | S n =>
-      let '(spaces, input) := span (fun c => nat_of_ascii c =? 32) s in
-      let start := col + length spaces in
-      if String.eqb input "" || prefix "#" input then Parsed [] else
-      let? pair := lex_one (line, start) input in
-      let? rest := lex_line n line (start + length (fst pair)) (snd pair) in
-      Parsed (At (line, start) (fst pair) :: rest)
+End Scan.
+
+Definition span (p : ascii -> bool) (s : string) : string * string :=
+  let input := Sized.mkSizedList (list_ascii_of_string s) in
+  match Combinators.runParser (Scan.run p) (Nat.le_refl _) input with
+  | None => ("", s)
+  | Some hit => (Success.value hit, string_of_list_ascii (Sized.value _ _ (Success.leftovers hit)))
   end.
 
 (* Nonempty lines change indentation. Dedents must land on a previous
@@ -105,32 +163,25 @@ Fixpoint indentation p (col : nat) stack : parsed (list token * list nat) :=
       else let? r := indentation p col rest in Parsed (At p "<dedent>" :: fst r, snd r)
   end.
 
-Fixpoint lex_lines fuel line stack s : parsed (list token) :=
-  match fuel with
-  | O => ParseError (line, 0) "invalid line"
-  | S n =>
-      let '(raw, tail) := span (fun c => negb (nat_of_ascii c =? 10)) s in
-      let row := if String.eqb (substring (length raw - 1) 1 raw) (String (ascii_of_nat 13) "")
-                 then substring 0 (length raw - 1) raw else raw in
-      let? tokens := lex_line (S (length row)) line 0 row in
+Fixpoint lex_lines line stack rows : parsed (list token) :=
+  match rows with
+  | [] =>
+      let? last := indentation (line, 0) 0 stack in
+      Parsed (fst last ++ [At (line, 0) "<eof>"])%list
+  | row :: rest =>
+      let? tokens := Scan.lex_line line row in
       let? change :=
         match tokens with
         | [] => Parsed ([], stack)
-        | At p _ :: _ => if hd 0 stack <? snd p
-                       then Parsed ([At p "<indent>"], snd p :: stack)
-                       else indentation p (snd p) stack
+        | At p _ :: _ =>
+            if hd 0 stack <? snd p then Parsed ([At p "<indent>"], snd p :: stack)
+            else indentation p (snd p) stack
         end in
-      let? more :=
-        match tail with
-        | EmptyString =>
-            let? last := indentation (S line, 0) 0 (snd change) in
-            Parsed (fst last ++ [At (S line, 0) "<eof>"])%list
-        | String _ rest => lex_lines n (S line) (snd change) rest
-        end in
+      let? more := lex_lines (S line) (snd change) rest in
       match tokens with
       | [] => Parsed more
-      | _ => Parsed (fst change ++ tokens ++ At (line, length row) "<nl>" :: more)%list
+      | _ => Parsed (fst change ++ tokens ++ At (line, List.length row) "<nl>" :: more)%list
       end
   end.
 
-Definition tokenize s := lex_lines (S (length s)) 1 [0] s.
+Definition tokenize s := let? rows := Scan.rows s in lex_lines 1 [0] rows.

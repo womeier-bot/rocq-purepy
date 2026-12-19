@@ -1,0 +1,7 @@
+(rocq.theory
+ (name PurePyTests)
+ (theories Stdlib ReadFile parseque PurePy))
+
+(alias
+ (name runtest)
+ (deps even.py ImportTests.vo Observe.vo))
