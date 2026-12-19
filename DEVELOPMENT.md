@@ -7,7 +7,7 @@ Enter the pinned Rocq 9.2 shell to check local edits and run examples:
 ```sh
 nix-shell
 make all && make check
-rocq repl -Q theories PurePy
+rocq repl -Q theories PurePy -Q test PurePyTests
 ```
 
 Run `make clean` before switching Rocq versions. Stage new sources before
@@ -38,7 +38,7 @@ From the repository root in `nix-shell`, after `make`:
 
 ```coq
 From PurePy Require Import Importer.
-From PurePy Extra Dependency "even.py" as even_file.
+From PurePyTests Extra Dependency "even.py" as even_file.
 ReadFileString even_file As raw.
 Compute import_program raw.
 Eval vm_compute in run_source 2000 raw [].
