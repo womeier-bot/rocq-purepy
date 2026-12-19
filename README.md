@@ -2,6 +2,7 @@
 
 [![Rocq 9.1](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.1.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.1.yml)
 [![Rocq 9.2](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.2.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.2.yml)
+[![Rocq 9.3](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.3.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.3.yml)
 
 A Rocq mechanisation of [PurePy](https://github.com/purepy-org/purepy-spec),
 a pure functional subset of Python.
@@ -22,7 +23,7 @@ a pure functional subset of Python.
   - Roly Perera and Nikolaus Huber ([Isabelle/HOL mechanisation](https://github.com/purepy-org/isabelle-purepy/tree/e2b6a3f7922919bdba30167db400537909a86f78))
   - Wolfgang Meier (Migration to Rocq)
 - Maintainer: Wolfgang Meier ([**@womeier**](https://github.com/womeier))
-- Compatible Rocq versions: 9.1 and 9.2
+- Compatible Rocq versions: 9.1, 9.2 and 9.3
 - Rocq namespace: `PurePy`
 - Specification: [PurePy v0.27.12](https://github.com/purepy-org/purepy-spec/tree/932554e041d2314a68366ce4a1b55f456fa1aefe)
 
@@ -44,8 +45,9 @@ The pinned [coq-nix-toolbox](https://github.com/rocq-community/coq-nix-toolbox)
 builds the library and checks the proofs:
 
 ```sh
-nix-build                    # Rocq 9.2 (default)
+nix-build                    # Rocq 9.3 (default)
 nix-build --argstr bundle 9.1
+nix-build --argstr bundle 9.2
 result/bin/rocq-purepy --fuel 2000 test/even.py  # True
 ```
 

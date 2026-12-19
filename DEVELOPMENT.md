@@ -2,7 +2,7 @@
 
 ## Local builds
 
-Enter the pinned Rocq 9.2 shell to check local edits and run examples:
+Enter the pinned Rocq 9.3 shell to check local edits and run examples:
 
 ```sh
 nix-shell --arg inNixShell false
@@ -17,7 +17,7 @@ Run `dune clean` before switching Rocq versions. Stage new sources before
 For a local opam build, run `opam install .` from the checkout. The opam
 pin and the Nix overlay both select Parseque 0.3.2.
 
-`cli/Extract.v` extracts `parse_source` and `run_program` to OCaml. The
+`src/Extract.v` extracts `parse_source` and `run_program` to OCaml. The
 driver passes the file name as `sys.argv[0]` and uses 5000 fuel by default.
 It prints program output to stdout and diagnostics to stderr. Exit codes:
 1 for an exception, 2 for a usage, file or parse error, 4 for undefined
@@ -62,6 +62,7 @@ Supply package parents explicitly, with empty source for namespace packages.
 ```sh
 nix-build --argstr job rocq-purepy-testing --argstr bundle 9.1 -o result-tests-9.1
 nix-build --argstr job rocq-purepy-testing --argstr bundle 9.2 -o result-tests-9.2
+nix-build --argstr job rocq-purepy-testing --argstr bundle 9.3 -o result-tests-9.3
 ```
 
 The `purepy-testing` overlay tests the installed library and executable.
