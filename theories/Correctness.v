@@ -47,7 +47,12 @@ Qed.
 
 Corollary eval_expr_deterministic rho e a b :
   eval_expr rho e a -> eval_expr rho e b -> a = b.
-Proof. apply deterministic. Qed.
+Proof.
+  apply deterministic.
+Qed.
+
 Corollary eval_stmt_deterministic rho s a b :
   eval_stmt rho s a -> eval_stmt rho s b -> a = b.
-Proof. apply deterministic. Qed.
+Proof.
+  apply deterministic.
+Qed.
