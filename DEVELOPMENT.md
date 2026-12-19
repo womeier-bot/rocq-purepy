@@ -62,6 +62,7 @@ Supply package parents explicitly, with empty source for namespace packages.
 ```sh
 nix-build --argstr job rocq-purepy-testing --argstr bundle 9.1 -o result-tests-9.1
 nix-build --argstr job rocq-purepy-testing --argstr bundle 9.2 -o result-tests-9.2
+nix-build --argstr job rocq-purepy-testing --argstr bundle 9.3 -o result-tests-9.3
 ```
 
 The `purepy-testing` overlay tests the installed library and executable.
