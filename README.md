@@ -1,9 +1,5 @@
 # PurePy in Rocq
 
-[![Rocq 9.1](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.1.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.1.yml)
-[![Rocq 9.2](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.2.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.2.yml)
-[![Rocq 9.3](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.3.yml/badge.svg)](https://github.com/womeier/rocq-purepy/actions/workflows/nix-action-9.3.yml)
-
 A Rocq mechanisation of [PurePy](https://github.com/purepy-org/purepy-spec),
 a pure functional subset of Python.
 
