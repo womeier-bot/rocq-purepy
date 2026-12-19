@@ -17,7 +17,7 @@ Run `dune clean` before switching Rocq versions. Stage new sources before
 For a local opam build, run `opam install .` from the checkout. The opam
 pin and the Nix overlay both select Parseque 0.3.2.
 
-`cli/Extract.v` extracts `parse_source` and `run_program` to OCaml. The
+`src/Extract.v` extracts `parse_source` and `run_program` to OCaml. The
 driver passes the file name as `sys.argv[0]` and uses 5000 fuel by default.
 It prints program output to stdout and diagnostics to stderr. Exit codes:
 1 for an exception, 2 for a usage, file or parse error, 4 for undefined
