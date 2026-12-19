@@ -2,7 +2,7 @@ From PurePy Require Import Importer Correctness.
 Local Open Scope string_scope.
 Local Open Scope nat_scope.
 
-From PurePy Extra Dependency "even.py" as even_file.
+From PurePyTests Extra Dependency "even.py" as even_file.
 ReadFileString even_file As even_source.
 
 Example insufficient_fuel : run_source 100 even_source [] = Parsed None.

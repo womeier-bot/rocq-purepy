@@ -1,4 +1,5 @@
 -Q theories PurePy
+-Q test PurePyTests
 theories/Syntax.v
 theories/Lexer.v
 theories/Parser.v
